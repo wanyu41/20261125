@@ -1,0 +1,46 @@
+:root { /* 定義整體頁面配色 */
+  color-scheme: light; /* 設定預設色彩模式 */
+  font-family: 'DM Sans', 'Noto Sans TC', sans-serif; /* 設定介面字型 */
+  font-synthesis: none; /* 避免瀏覽器合成字型樣式 */
+  text-rendering: optimizeLegibility; /* 提升文字呈現品質 */
+  -webkit-font-smoothing: antialiased; /* 平滑化 macOS 字型邊緣 */
+  -moz-osx-font-smoothing: grayscale; /* 平滑化 Firefox 字型邊緣 */
+} /* 結束根元素設定 */
+* { /* 統一所有元素的盒模型 */
+  box-sizing: border-box; /* 將內距與框線納入元素尺寸 */
+} /* 結束通用元素設定 */
+html, body { /* 設定頁面根節點尺寸 */
+  width: 100%; /* 填滿瀏覽器寬度 */
+  height: 100%; /* 填滿瀏覽器高度 */
+  margin: 0; /* 移除瀏覽器預設外距 */
+  overflow: hidden; /* 隱藏畫布以外的捲動區域 */
+} /* 結束頁面根節點設定 */
+body { /* 設定頁面底色與字型 */
+  background: #8ccbd0; /* 設定與浮島海面一致的藍綠色載入底色 */
+  color: #183b43; /* 設定深色介面文字 */
+  user-select: none; /* 避免操作場景時意外選取文字 */
+  -webkit-user-select: none; /* 支援 WebKit 瀏覽器的文字選取設定 */
+} /* 結束頁面本體設定 */
+#scene { /* 定位 Three.js 場景容器 */
+  position: fixed; /* 將場景固定於視窗 */
+  inset: 0; /* 讓場景貼齊視窗四側 */
+  z-index: 0; /* 將 3D 畫面置於最底層 */
+} /* 結束場景容器設定 */
+#scene canvas { /* 設定 Three.js 與 p5.js 畫布 */
+  display: block; /* 移除畫布基線空隙 */
+  width: 100%; /* 填滿場景容器寬度 */
+  height: 100%; /* 填滿場景容器高度 */
+  outline: none; /* 移除畫布聚焦外框 */
+} /* 結束 Three.js 畫布設定 */
+#scene canvas:first-child { /* 定位 Three.js 場景畫布 */
+  position: fixed; /* 將 3D 場景畫布固定於視窗 */
+  inset: 0; /* 讓 p5 畫布貼齊視窗四側 */
+  z-index: 0; /* 將 3D 畫面置於最底層 */
+} /* 結束 Three.js 畫布定位 */
+#scene canvas.p5Canvas { /* 設定 p5.js 介面覆蓋層 */
+  position: fixed; /* 將 p5 畫布固定於視窗 */
+  inset: 0; /* 讓 p5 畫布貼齊視窗四側 */
+  z-index: 1; /* 將操作介面置於 3D 場景上方 */
+  display: block; /* 移除畫布基線空隙 */
+  pointer-events: auto; /* 接收滑鼠拖曳與按鈕操作 */
+} /* 結束 p5 介面畫布設定 */

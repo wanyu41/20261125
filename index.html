@@ -1,0 +1,21 @@
+<!DOCTYPE html><!-- 使用 HTML5 文件格式 -->
+<html lang="zh-Hant"><!-- 設定文件語言為繁體中文 -->
+  <head><!-- 開始文件中繼資料區 -->
+    <meta charset="utf-8" /><!-- 使用 UTF-8 編碼支援繁體中文 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><!-- 讓畫面適應不同裝置寬度 -->
+    <meta name="theme-color" content="#dff3f5" /><!-- 設定瀏覽器介面主題色 -->
+    <title>浮島公園｜水上平台景觀</title><!-- 設定頁面標題 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><!-- 預先連接字型服務 -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><!-- 預先連接字型檔案主機 -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><!-- 載入介面字型 -->
+    <link rel="stylesheet" href="style.css" /><!-- 載入場景與介面樣式 -->
+    <script src="libraries/p5.min.js"></script><!-- 載入 p5.js 作為介面與操作層 -->
+    <!-- 將 Three.js 0.160.0 設定為 ES 模組匯入來源 --><script type="importmap">
+      { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+    </script><!-- 結束模組對應設定 -->
+    <script type="module" src="sketch.js"></script><!-- 載入 Three.js 場景及 p5.js 介面程式 -->
+  </head><!-- 結束文件中繼資料區 -->
+  <body><!-- 開始頁面內容 -->
+    <main id="scene" aria-label="水上浮島公園 3D 場景"></main><!-- 提供 Three.js WebGL 畫布容器 -->
+  </body><!-- 結束頁面內容 -->
+</html><!-- 結束 HTML 文件 -->
