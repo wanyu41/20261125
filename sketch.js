@@ -1,6 +1,11 @@
 import * as THREE from 'three'; // 匯入 Three.js 核心模組
 
 const sceneRoot = document.getElementById('scene'); // 取得 3D 場景掛載容器
+const characterMenu = document.getElementById('character-menu'); // 取得新增角色選單
+const characterForm = document.getElementById('character-form'); // 取得角色外觀設定表單
+const characterNameInput = document.getElementById('character-name'); // 取得角色名稱輸入欄
+const characterList = document.getElementById('character-list'); // 取得已加入角色名單
+const closeCharacterMenuButton = document.getElementById('close-character-menu'); // 取得關閉角色選單按鈕
 const islandSize = 14; // 設定擴大後方形浮島的邊長
 const islandTop = 0.71; // 設定浮島草地表面的高度
 const cameraTarget = new THREE.Vector3(0, 0, 0); // 設定攝影機注視點
@@ -139,6 +144,7 @@ const courtMaterial = new THREE.MeshStandardMaterial({ color: '#54765d', roughne
 const courtLineMaterial = new THREE.MeshBasicMaterial({ color: '#f4f0dc' }); // 建立球場白色界線材質
 const tileLineMaterial = new THREE.LineBasicMaterial({ color: '#b8af9c', transparent: true, opacity: 0.34 }); // 建立低對比度地磚縫線材質
 const walkers = []; // 儲存所有會行走的居民角色
+const createdCharacters = []; // 儲存使用者新增且需要顯示姓名的角色
 const windmillRotors = []; // 儲存鄉村風車轉軸
 const chibiHeadGeometry = new THREE.SphereGeometry(0.39, 10, 8); // 建立 Q 版人物球形頭部
 const chibiHairGeometry = new THREE.SphereGeometry(0.405, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.56); // 建立頭髮半球幾何
@@ -342,6 +348,42 @@ function addWalker(parent, shirtColor, hairColor, helmet, backpack, route, index
   walkers.push(character); // 登記人物以便逐影格更新動畫
   return character; // 回傳建立完成的人物
 } // 結束居民建立函式
+
+function addNamedCharacter(name, shirtColor, helmet, backpack) { // 建立並登記使用者自訂的散步角色
+  const routeIndex = (createdCharacters.length + 2) % 8; // 分散新角色在公園步道上的起始位置
+  const character = addWalker(scene, shirtColor, '#493328', helmet, backpack, parkRoute, routeIndex); // 依表單外觀建立沿公園步道散步的角色
+  character.userData.displayName = name; // 儲存角色名稱供畫面顯示
+  createdCharacters.push(character); // 登記新角色以便繪製姓名標籤
+  const emptyRoster = characterList.querySelector('.empty-roster'); // 尋找名單中的空狀態提示
+  if (emptyRoster) { // 確認名單目前仍顯示空狀態
+    emptyRoster.remove(); // 移除空狀態提示
+  } // 結束名單空狀態處理
+  const rosterItem = document.createElement('li'); // 建立角色名單項目
+  rosterItem.textContent = name; // 以純文字方式顯示角色名稱
+  characterList.appendChild(rosterItem); // 將新角色加入選單名單
+  return character; // 回傳剛建立的角色
+} // 結束使用者自訂角色建立函式
+
+characterNameInput.addEventListener('input', () => characterNameInput.setCustomValidity('')); // 使用者修改名稱時清除自訂驗證訊息
+characterForm.addEventListener('submit', (event) => { // 處理新增角色表單提交
+  event.preventDefault(); // 避免提交表單重新載入頁面
+  const formData = new FormData(characterForm); // 讀取使用者輸入的角色設定
+  const name = String(formData.get('name') || '').trim(); // 移除角色名稱前後空白
+  if (!name) { // 確認角色名稱不是空白
+    characterNameInput.setCustomValidity('請輸入角色名稱'); // 提示使用者提供有效名稱
+    characterNameInput.reportValidity(); // 顯示瀏覽器原生欄位驗證訊息
+    return; // 保留選單並等待使用者修正名稱
+  } // 結束名稱驗證
+  addNamedCharacter(name, String(formData.get('shirtColor')), formData.has('helmet'), formData.has('backpack')); // 依表單設定加入散步角色
+  characterForm.reset(); // 將表單還原至預設外觀
+  characterMenu.hidden = true; // 建立完成後關閉角色選單
+}); // 結束新增角色表單處理
+closeCharacterMenuButton.addEventListener('click', () => { characterMenu.hidden = true; }); // 關閉新增角色選單
+document.addEventListener('keydown', (event) => { // 允許使用 Escape 快速關閉選單
+  if (event.key === 'Escape' && !characterMenu.hidden) { // 確認選單開啟且按下 Escape
+    characterMenu.hidden = true; // 關閉新增角色選單
+  } // 結束 Escape 關閉處理
+}); // 結束全域按鍵處理
 
 function routeLength(route) { // 計算封閉行走路線的總長度
   let length = 0; // 初始化行走路線長度
@@ -955,6 +997,7 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
   let uiRegions = []; // 儲存介面區域以避免點選面板時誤設目的地
   let zoomInButton = null; // 儲存放大按鈕的位置
   let zoomOutButton = null; // 儲存縮小按鈕的位置
+  let addCharacterButton = null; // 儲存開啟新增角色選單的按鈕位置
   let isPointerOnControl = false; // 記錄指標是否位於操作按鈕上
   p.setup = () => { // 設定 p5 介面畫布
     canvas = p.createCanvas(window.innerWidth, window.innerHeight); // 建立覆蓋全螢幕的透明畫布
@@ -1054,7 +1097,7 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
       p.drawingContext.shadowColor = 'rgba(23, 62, 68, 0.18)'; // 設定白色膠囊標籤的柔和陰影
       p.drawingContext.shadowBlur = 10; // 設定標籤陰影模糊範圍
       p.drawingContext.shadowOffsetY = 3; // 設定標籤陰影垂直位移
-      p.fill(255, 255, 255, 245); // 設定標籤白色底
+      p.fill(255, 255, 255, 128); // 將浮島標籤白色底設為百分之五十透明
       p.noStroke(); // 關閉膠囊標籤外框
       p.rect(bounds.x, bounds.y, bounds.width, bounds.height, labelHeight / 2); // 繪製白色膠囊形標籤
       p.drawingContext.shadowColor = 'transparent'; // 清除後續文字的陰影
@@ -1072,6 +1115,27 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
       p.pop(); // 還原集章標籤繪圖狀態
     }); // 結束集章標籤繪製
   } // 結束 p5 集章標籤繪製函式
+  function drawCharacterNames() { // 將新增角色名稱投影到畫面上
+    camera.updateMatrixWorld(true); // 更新攝影機矩陣以取得正確的人物投影
+    createdCharacters.forEach((character) => { // 逐一繪製新增角色的姓名標籤
+      const projected = character.position.clone().setY(character.position.y + 2.35).project(camera); // 將姓名位置投影到畫布
+      const x = (projected.x * 0.5 + 0.5) * p.width; // 計算姓名標籤水平座標
+      const y = (-projected.y * 0.5 + 0.5) * p.height; // 計算姓名標籤垂直座標
+      if (projected.z < -1 || projected.z > 1 || x < 8 || x > p.width - 8 || y < 8 || y > p.height - 8) { // 略過目前攝影機看不到的角色
+        return; // 繼續繪製其他角色名稱
+      } // 結束姓名標籤可見範圍檢查
+      const name = character.userData.displayName; // 取得角色自訂名稱
+      p.push(); // 儲存姓名標籤繪圖狀態
+      p.textAlign(p.CENTER, p.CENTER); // 將姓名置中
+      p.textSize(9); // 設定姓名標籤字級
+      const labelWidth = Math.max(48, p.textWidth(name) + 18); // 依名稱長度計算膠囊寬度
+      p.fill(35, 51, 54, 232); // 設定高對比度深色姓名標籤底
+      p.rect(x - labelWidth / 2, y - 10, labelWidth, 20, 10); // 繪製浮動姓名膠囊
+      p.fill('#ffffff'); // 設定姓名文字顏色
+      p.text(name, x, y); // 顯示角色名稱
+      p.pop(); // 還原姓名標籤繪圖狀態
+    }); // 結束新增角色姓名標籤繪製
+  } // 結束角色姓名標籤函式
   function drawInterface() { // 繪製整體 p5 操作介面
     const margin = 24; // 設定介面與視窗邊緣的間距
     const narrow = p.width < 700; // 判斷目前是否為窄螢幕版面
@@ -1095,6 +1159,16 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
     p.fill('#71878a'); // 設定副標題文字色
     p.textSize(8); // 設定副標題字級
     p.text('FLOATING ISLANDS  /  01', margin + 48, margin + 43); // 繪製英文場景副標題
+    addCharacterButton = { x: margin + titleWidth - 42, y: margin + 8, width: 34, label: '+' }; // 設定新增角色按鈕位置
+    p.fill('#e87e3d'); // 設定新增角色按鈕的橘色底
+    p.circle(addCharacterButton.x + 17, addCharacterButton.y + 17, 28); // 繪製圓形新增角色按鈕
+    p.fill('#ffffff'); // 設定加號符號顏色
+    p.textAlign(p.CENTER, p.CENTER); // 將加號置中
+    p.textStyle(p.BOLD); // 加粗加號
+    p.textSize(21); // 設定加號字級
+    p.text('+', addCharacterButton.x + 17, addCharacterButton.y + 16); // 顯示新增角色符號
+    p.textStyle(p.NORMAL); // 還原文字粗細
+    p.textAlign(p.LEFT, p.CENTER); // 還原標題與進度文字靠左對齊
     const collectedCount = stampPoints.filter((stamp) => stamp.collected).length; // 計算目前已完成的集章數量
     const allStampsCollected = collectedCount === stampPoints.length; // 判斷五座浮島是否已全部集章
     p.fill(allStampsCollected ? '#368d57' : '#71878a'); // 設定集章進度文字顏色
@@ -1119,7 +1193,7 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
     const nightButton = { x: buttonStartX, y: buttonY, width: buttonWidth, label: nightMode ? '☼  日間模式' : '☾  夜間模式' }; // 設定日夜切換按鈕位置與文字
     const rotateButton = { x: buttonStartX + buttonWidth + buttonGap, y: buttonY, width: buttonWidth, label: autoRotate ? '旋轉：開啟' : '旋轉：關閉' }; // 設定自動旋轉按鈕位置與文字
     const resetButton = { x: buttonStartX + (buttonWidth + buttonGap) * 2, y: buttonY, width: buttonWidth, label: '重置視角' }; // 設定視角重置按鈕位置與文字
-    controlButtons = [nightButton, rotateButton, resetButton]; // 儲存目前按鈕配置供點擊判斷
+    controlButtons = [nightButton, rotateButton, resetButton, addCharacterButton]; // 儲存操作與新增角色按鈕位置
     drawPanel(buttonStartX - 10, buttonY - 10, controlWidth + 20, 62, 17); // 繪製控制按鈕底板
     button(nightButton.x, nightButton.y, nightButton.width, nightButton.label, nightMode); // 繪製日夜切換按鈕
     button(rotateButton.x, rotateButton.y, rotateButton.width, rotateButton.label, autoRotate); // 繪製自動旋轉按鈕
@@ -1128,7 +1202,7 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
     const zoomY = p.height / 2 - 42; // 設定縮放控制列的垂直位置
     zoomInButton = { x: zoomX, y: zoomY, width: 42, label: '+' }; // 設定放大按鈕位置與文字
     zoomOutButton = { x: zoomX, y: zoomY + 48, width: 42, label: '−' }; // 設定縮小按鈕位置與文字
-    controlButtons = [nightButton, rotateButton, resetButton, zoomInButton, zoomOutButton]; // 儲存全部操作按鈕位置供點擊判斷
+    controlButtons = [nightButton, rotateButton, resetButton, addCharacterButton, zoomInButton, zoomOutButton]; // 儲存全部操作按鈕位置供點擊判斷
     const infoWidth = Math.min(248, p.width - margin * 2); // 依畫面寬度計算精簡地點說明面板寬度
     const infoHeight = 82; // 預留地點說明與場景資訊的精簡面板高度
     const infoY = p.height - infoHeight - margin; // 計算地點說明面板的垂直位置
@@ -1174,6 +1248,7 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
     p.text('N', p.width - 47, p.height - 33); // 標示指南針北方
     p.pop(); // 還原指南針繪圖狀態
     drawStampLabels(); // 繪製避開操作面板的白色集章膠囊標籤
+    drawCharacterNames(); // 顯示使用者新增角色的姓名標籤
   } // 結束整體介面繪製
   p.mousePressed = () => { // 處理畫布點擊與拖曳起始
     const clickedStamp = stampPoints.find((stamp) => stamp.labelBounds && p.mouseX >= stamp.labelBounds.x && p.mouseX <= stamp.labelBounds.x + stamp.labelBounds.width && p.mouseY >= stamp.labelBounds.y && p.mouseY <= stamp.labelBounds.y + stamp.labelBounds.height); // 判斷是否點擊集章膠囊標籤
@@ -1200,6 +1275,9 @@ new window.p5((p) => { // 建立 p5.js 介面與互動實例
         cameraDistance = 36; // 還原攝影機遠近距離
         camera.zoom = 1; // 還原攝影機縮放比例
         updateCamera(); // 套用重置後的攝影機位置
+      } else if (clickedButton === addCharacterButton) { // 確認點擊新增角色按鈕
+        characterMenu.hidden = false; // 顯示角色外觀設定選單
+        window.requestAnimationFrame(() => characterNameInput.focus()); // 開啟後將輸入焦點移至角色名稱
       } else if (clickedButton === zoomInButton) { // 確認點擊放大按鈕
         zoomCamera(0.15); // 放大正交攝影機畫面
       } else if (clickedButton === zoomOutButton) { // 確認點擊縮小按鈕

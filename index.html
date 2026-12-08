@@ -17,5 +17,29 @@
   </head><!-- 結束文件中繼資料區 -->
   <body><!-- 開始頁面內容 -->
     <main id="scene" aria-label="水上浮島公園 3D 場景"></main><!-- 提供 Three.js WebGL 畫布容器 -->
+    <section id="character-menu" class="character-menu" aria-labelledby="character-menu-title" hidden><!-- 建立可開關的新增角色設定選單 -->
+      <header class="character-menu-header"><!-- 建立角色選單標題列 -->
+        <div><!-- 群組角色選單標題與說明 -->
+          <h2 id="character-menu-title">新增散步角色</h2><!-- 顯示角色設定標題 -->
+          <p>自訂外觀，加入島嶼散步</p><!-- 說明新增角色後的行為 -->
+        </div><!-- 結束標題與說明群組 -->
+        <button id="close-character-menu" class="icon-button" type="button" aria-label="關閉角色選單">×</button><!-- 提供關閉選單的按鈕 -->
+      </header><!-- 結束角色選單標題列 -->
+      <form id="character-form"><!-- 建立角色外觀設定表單 -->
+        <label class="field-label" for="character-name">角色名稱</label><!-- 標示角色名稱欄位 -->
+        <input id="character-name" name="name" type="text" maxlength="12" placeholder="例如：小晴" autocomplete="off" required><!-- 提供角色名稱輸入欄 -->
+        <label class="field-label color-field" for="character-shirt-color">上衣顏色<input id="character-shirt-color" name="shirtColor" type="color" value="#e5765d"></label><!-- 提供上衣顏色選擇器 -->
+        <fieldset class="accessory-fields"><!-- 群組角色配件選項 -->
+          <legend>角色配件</legend><!-- 標示可選配件 -->
+          <label><input name="helmet" type="checkbox">戴安全帽</label><!-- 提供是否配戴安全帽選項 -->
+          <label><input name="backpack" type="checkbox">背背包</label><!-- 提供是否背著背包選項 -->
+        </fieldset><!-- 結束角色配件選項 -->
+        <button class="add-character-submit" type="submit">加入角色</button><!-- 提交表單並建立角色 -->
+      </form><!-- 結束角色外觀設定表單 -->
+      <div class="character-roster" aria-live="polite"><!-- 顯示已加入角色的名單 -->
+        <p>島上角色</p><!-- 標示角色名單 -->
+        <ul id="character-list"><li class="empty-roster">尚未新增角色</li></ul><!-- 顯示新增角色名稱 -->
+      </div><!-- 結束角色名單 -->
+    </section><!-- 結束新增角色設定選單 -->
   </body><!-- 結束頁面內容 -->
 </html><!-- 結束 HTML 文件 -->

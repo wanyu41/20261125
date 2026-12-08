@@ -44,3 +44,157 @@ body { /* 設定頁面底色與字型 */
   display: block; /* 移除畫布基線空隙 */
   pointer-events: auto; /* 接收滑鼠拖曳與按鈕操作 */
 } /* 結束 p5 介面畫布設定 */
+.character-menu { /* 定位新增角色設定選單 */
+  position: fixed; /* 讓選單固定在瀏覽器視窗 */
+  z-index: 3; /* 將表單放在 p5 畫布與場景上方 */
+  top: 112px; /* 將選單放在左上角標題面板下方 */
+  left: 24px; /* 對齊左側標題面板 */
+  width: min(340px, calc(100vw - 32px)); /* 配合窄螢幕限制選單寬度 */
+  max-height: calc(100vh - 112px); /* 避免選單超出視窗高度 */
+  overflow: auto; /* 在小螢幕上允許選單內容捲動 */
+  padding: 20px; /* 保留選單內容周圍的留白 */
+  border: 1px solid rgba(95, 139, 137, 0.18); /* 加入淡色細邊框 */
+  border-radius: 20px; /* 使用柔和圓角 */
+  background: rgba(255, 255, 255, 0.97); /* 設定清楚易讀的半透明白底 */
+  box-shadow: 0 16px 42px rgba(28, 72, 76, 0.2); /* 加入柔和浮起陰影 */
+  color: #30494a; /* 設定選單文字顏色 */
+} /* 結束角色選單定位 */
+.character-menu[hidden] { /* 確保關閉時選單完全隱藏 */
+  display: none; /* 隱藏未開啟的選單 */
+} /* 結束隱藏狀態設定 */
+.character-menu-header { /* 排列標題與關閉按鈕 */
+  display: flex; /* 使用彈性排版 */
+  align-items: flex-start; /* 對齊標題與按鈕頂端 */
+  justify-content: space-between; /* 將關閉按鈕推到右側 */
+  gap: 12px; /* 保留標題與按鈕間距 */
+  margin-bottom: 18px; /* 與表單欄位保留距離 */
+} /* 結束標題列排版 */
+.character-menu h2 { /* 設定角色選單標題 */
+  margin: 0; /* 移除瀏覽器預設外距 */
+  color: #234449; /* 使用深藍綠標題色 */
+  font-size: 18px; /* 設定標題大小 */
+  font-weight: 700; /* 加粗標題 */
+} /* 結束選單標題設定 */
+.character-menu p { /* 設定選單提示與名單標題 */
+  margin: 5px 0 0; /* 設定精簡段落間距 */
+  color: #718588; /* 使用柔和灰綠色文字 */
+  font-size: 12px; /* 設定提示文字大小 */
+} /* 結束選單段落設定 */
+.icon-button { /* 設定關閉選單按鈕 */
+  width: 32px; /* 設定按鈕寬度 */
+  height: 32px; /* 設定按鈕高度 */
+  border: 0; /* 移除預設按鈕邊框 */
+  border-radius: 50%; /* 將按鈕設為圓形 */
+  background: #f0f4ef; /* 設定柔和淺色底 */
+  color: #5b7373; /* 設定按鈕符號顏色 */
+  font-size: 22px; /* 放大關閉符號 */
+  line-height: 1; /* 對齊關閉符號 */
+  cursor: pointer; /* 顯示可點擊游標 */
+} /* 結束關閉按鈕設定 */
+#character-form { /* 設定角色表單欄位排版 */
+  display: grid; /* 使用網格排列欄位 */
+  gap: 9px; /* 設定表單欄位間距 */
+} /* 結束角色表單排版 */
+.field-label { /* 設定表單欄位標籤 */
+  color: #40595b; /* 設定標籤文字顏色 */
+  font-size: 12px; /* 設定標籤字級 */
+  font-weight: 600; /* 提高標籤辨識度 */
+} /* 結束欄位標籤設定 */
+#character-name { /* 設定角色名稱輸入框 */
+  width: 100%; /* 填滿選單內容寬度 */
+  height: 40px; /* 設定方便操作的輸入高度 */
+  padding: 0 12px; /* 保留輸入文字內距 */
+  border: 1px solid #dce6df; /* 使用低對比度邊框 */
+  border-radius: 11px; /* 加入圓角輸入外觀 */
+  background: #fbfcfa; /* 設定微暖白色輸入底 */
+  color: #30494a; /* 設定輸入文字顏色 */
+  font: inherit; /* 沿用頁面字型 */
+  font-size: 13px; /* 設定輸入字級 */
+} /* 結束名稱輸入框設定 */
+#character-name:focus { /* 強調目前正在輸入的欄位 */
+  border-color: #e88745; /* 使用橘色焦點邊框 */
+  outline: 2px solid rgba(232, 135, 69, 0.16); /* 顯示柔和焦點提示 */
+} /* 結束輸入焦點設定 */
+.color-field { /* 排列上衣顏色文字與選色器 */
+  display: flex; /* 使用彈性排版 */
+  align-items: center; /* 垂直置中內容 */
+  justify-content: space-between; /* 將選色器放在右側 */
+  min-height: 36px; /* 保留足夠點擊高度 */
+} /* 結束顏色欄位排版 */
+#character-shirt-color { /* 設定上衣顏色選擇器 */
+  width: 46px; /* 設定選色器寬度 */
+  height: 30px; /* 設定選色器高度 */
+  padding: 2px; /* 保留色票內距 */
+  border: 1px solid #dce6df; /* 加入淡色邊框 */
+  border-radius: 8px; /* 圓角化選色器 */
+  background: #ffffff; /* 設定選色器底色 */
+  cursor: pointer; /* 顯示可點擊游標 */
+} /* 結束上衣顏色選擇器設定 */
+.accessory-fields { /* 設定角色配件選項群組 */
+  display: flex; /* 將核取方塊並排 */
+  gap: 18px; /* 設定配件選項間距 */
+  margin: 2px 0 4px; /* 設定配件群組上下間距 */
+  padding: 10px 12px; /* 保留群組內距 */
+  border: 1px solid #e4ebe5; /* 繪製淡色分組邊框 */
+  border-radius: 12px; /* 加入圓角分組外觀 */
+} /* 結束配件選項群組 */
+.accessory-fields legend { /* 設定配件選項標題 */
+  padding: 0 5px; /* 保留標題左右空間 */
+  color: #718588; /* 使用灰綠色標題 */
+  font-size: 11px; /* 設定標題字級 */
+} /* 結束配件標題設定 */
+.accessory-fields label { /* 設定單一配件選項 */
+  display: flex; /* 將核取方塊與文字並排 */
+  align-items: center; /* 垂直置中核取方塊 */
+  gap: 6px; /* 設定方塊與文字間距 */
+  color: #40595b; /* 設定配件文字顏色 */
+  font-size: 12px; /* 設定配件字級 */
+  cursor: pointer; /* 讓整個標籤皆可點擊 */
+} /* 結束配件選項設定 */
+.accessory-fields input { /* 設定配件核取方塊 */
+  accent-color: #e88745; /* 使用橘色勾選狀態 */
+} /* 結束核取方塊設定 */
+.add-character-submit { /* 設定新增角色提交按鈕 */
+  min-height: 42px; /* 設定方便點擊的按鈕高度 */
+  border: 0; /* 移除預設按鈕邊框 */
+  border-radius: 12px; /* 加入圓角按鈕外觀 */
+  background: #e87e3d; /* 使用參考圖橘色作為主要操作色 */
+  color: #ffffff; /* 設定白色按鈕文字 */
+  font: inherit; /* 沿用頁面字型 */
+  font-size: 13px; /* 設定按鈕字級 */
+  font-weight: 700; /* 加粗按鈕文字 */
+  cursor: pointer; /* 顯示可點擊游標 */
+} /* 結束新增角色按鈕設定 */
+.add-character-submit:hover { /* 提供按鈕滑入回饋 */
+  background: #d96f31; /* 滑入時加深橘色 */
+} /* 結束按鈕滑入狀態 */
+.character-roster { /* 設定已加入角色名單區 */
+  margin-top: 16px; /* 與表單保留距離 */
+  padding-top: 12px; /* 保留名單上方內距 */
+  border-top: 1px solid #e8eee8; /* 以細線分隔表單與名單 */
+} /* 結束角色名單區設定 */
+.character-roster p { /* 強調名單區標題 */
+  margin: 0 0 7px; /* 設定標題下方間距 */
+  color: #40595b; /* 設定名單標題顏色 */
+  font-weight: 700; /* 加粗名單標題 */
+} /* 結束名單標題設定 */
+#character-list { /* 設定角色名單容器 */
+  display: flex; /* 讓角色名稱以膠囊排列 */
+  flex-wrap: wrap; /* 容許名稱換行 */
+  gap: 6px; /* 設定名稱膠囊間距 */
+  margin: 0; /* 移除清單預設外距 */
+  padding: 0; /* 移除清單預設內距 */
+  list-style: none; /* 移除清單項目符號 */
+} /* 結束角色名單容器 */
+#character-list li { /* 設定單一角色名稱膠囊 */
+  padding: 5px 9px; /* 設定膠囊內距 */
+  border-radius: 999px; /* 將名稱顯示為膠囊標籤 */
+  background: #f2f6ef; /* 設定柔和綠白底色 */
+  color: #4a6860; /* 設定名稱文字顏色 */
+  font-size: 11px; /* 設定名稱字級 */
+} /* 結束角色名稱膠囊 */
+#character-list .empty-roster { /* 設定空名單提示 */
+  padding: 0; /* 移除膠囊內距 */
+  background: transparent; /* 移除膠囊底色 */
+  color: #81908e; /* 使用柔和提示文字顏色 */
+} /* 結束空名單提示設定 */
